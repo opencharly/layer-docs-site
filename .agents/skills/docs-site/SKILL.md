@@ -23,7 +23,7 @@ site honest, not because you invoke them.
 
 | Property | Value |
 |---|---|
-| Requires | `plugin-mise` (the mise builder; Node at the docs repo's own `.node-version`) |
+| Builder | `mise`, selected by the `mise.toml` beside the candy; Node at the docs repo's own `.node-version` (the plugin resolves at its default branch until D-PLUG-4's project pin exists, opencharly/charly#1365) |
 | Packages | `git` (fedora section) |
 | Builds into | `/srv/docs` (source), `/srv/docs/dist` (built site) |
 | Consumed by | the `docs-site-app` box → the `check-docs` bed |
