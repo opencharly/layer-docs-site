@@ -40,8 +40,15 @@ docs-site:
             what fails if the generator ever narrows to documenting only the default-active set.
             The deliberately-last liberation easter-egg page is asserted too — the bed fails the
             moment that page stops shipping.
-        require:
-            - '@github.com/opencharly/layer-nodejs:v2026.272.0322'
+
+        # Node comes from the mise builder (the mise.toml beside this file selects it), never a
+        # distro package: the docs site declares its Node in `.node-version`, and Cloudflare's CI
+        # installs exactly that with setup-node. A distro package lags it (Fedora 43 ships 22.22.2
+        # while Astro 7.4.12 needs >=22.23.4, opencharly/layer-docs-site#17). The builder plugin is
+        # NOT pinned here: a `require:` would compose plugin-mise's own acceptance plan into this
+        # image, and `bake_plugin:` would bake a binary this image never runs. A project-level
+        # pin is DESIGN D-PLUG-4, not yet implemented (opencharly/charly#1365), so the word
+        # resolves at plugin-mise's default branch for now.
         var:
             DOCS_REPO: https://github.com/opencharly/docs.git
             # An IMMUTABLE COMMIT, never a branch name. This is a cache-correctness requirement,
@@ -54,7 +61,7 @@ docs-site:
             # repo is standalone since the de-submodule cutover, and a pin that is behind is an
             # advance available NOW in opencharly/docs, so the report stays green), and the bed
             # asserts the pin itself from inside the built image.
-            DOCS_REF: c5568310f0409676728f552712f0896359a789c5
+            DOCS_REF: f0878e48c6be1245d8929f8b0122366d3c106322
         distro:
             fedora:
                 package:
@@ -92,11 +99,33 @@ docs-site:
               id: docs-site-pinned-commit
               exit_status: 0
               stdout:
-                - contains: c5568310f0409676728f552712f0896359a789c5
+                - contains: f0878e48c6be1245d8929f8b0122366d3c106322
               context:
                 - build
                 - runtime
               command: cat /srv/docs/.charly-pinned-commit
+
+            - run: install Node at exactly the docs repo's .node-version (what Cloudflare CI's setup-node installs)
+              # Read from the CLONED repo, so the image's Node moves with the docs pin by construction.
+              # Written to the SYSTEM mise config, which every user's shims resolve against: a
+              # `mise use -g` here would write root's own config, and a check running as the image
+              # user would then find no Node version set.
+              command: |
+                mise use --path /etc/mise/config.toml "node@$(cat /srv/docs/.node-version)"
+              run_as: root
+
+            - check: the image's Node is exactly the docs repo's .node-version
+              id: docs-site-node-matches-node-version
+              exit_status: 0
+              context:
+                - build
+                - runtime
+              # `.node-version` may be partial (`22`) or exact (`22.23.4`); both must be honored, so
+              # the installed version equals it or extends it by whole components.
+              command: |
+                want="$(tr -d '[:space:]' < /srv/docs/.node-version)"; have="$(node --version)"
+                echo "want=v${want} have=${have}"
+                case "${have}" in "v${want}"|"v${want}."*) ;; *) exit 1 ;; esac
 
             - run: install the site's node dependencies from the committed lockfile
               command: |
@@ -234,9 +263,15 @@ docs-site:
 # per-distro section and silently installs nothing (the `git: command not
 # found` failure the first bed run hit before the tags were added).
 # =============================================================================
+docs-mise-builder:
+    candy:
+        base: quay.io/fedora/fedora:43
+        description: Fedora stage base for the mise builder that installs the docs site's Node (curl and tar ship in the base).
 docs-site-app:
     candy:
         base: quay.io/fedora/fedora:43
+        builder:
+            mise: docs-mise-builder
         description: |-
             The documentation-site box: a minimal Fedora base composing the local
             docs-site candy, which clones the published docs repo, installs its node

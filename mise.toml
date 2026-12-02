@@ -1,0 +1,5 @@
+# The mise builder for the docs-site candy. Its presence selects the mise builder stage
+# (mise is installed and its shims staged into the image). [tools] is deliberately empty:
+# Node is installed after the docs clone, at the cloned repo's own .node-version, so the
+# version is never duplicated here.
+[tools]
