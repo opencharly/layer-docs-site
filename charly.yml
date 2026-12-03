@@ -61,7 +61,7 @@ docs-site:
             # repo is standalone since the de-submodule cutover, and a pin that is behind is an
             # advance available NOW in opencharly/docs, so the report stays green), and the bed
             # asserts the pin itself from inside the built image.
-            DOCS_REF: f0878e48c6be1245d8929f8b0122366d3c106322
+            DOCS_REF: abc009ad0fba4b81522eb96fcb7b8c2b39fcc074
         distro:
             fedora:
                 package:
@@ -99,7 +99,7 @@ docs-site:
               id: docs-site-pinned-commit
               exit_status: 0
               stdout:
-                - contains: f0878e48c6be1245d8929f8b0122366d3c106322
+                - contains: abc009ad0fba4b81522eb96fcb7b8c2b39fcc074
               context:
                 - build
                 - runtime
