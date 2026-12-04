@@ -61,8 +61,7 @@ generator ever narrows to documenting only the default-active set.
 - `charly.yml` — the `docs-site:` candy entity, the `docs-site-app:` box, the
   `check-docs:` `disposable: true` bed, and the embedded `docs-site-skill:`
   skill entity.
-- `CHANGELOG/` — per-CalVer release notes.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — this user overview.
 
 ## Related
