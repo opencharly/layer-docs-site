@@ -11,8 +11,7 @@ Canonical files:
 
 - `charly.yml` — the `docs-site:` candy entity, the `docs-site-app:` box, the
   `check-docs:` bed, and the `docs-site-skill:` skill entity.
-- `CHANGELOG/` — per-CalVer release history.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — user overview only; never agent guidance.
 
 ## Load these skills first (R0)
@@ -58,4 +57,4 @@ Canonical files:
 - Landing is owned by the authoritative rulebook — the umbrella `AGENTS.md` in
   `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo — and by the
   `git-workflow` skill (`/charly-internals:git-workflow`); load it before any
-  git/PR action. History lives in `CHANGELOG/`. Do not restate the rules here.
+  git/PR action. History is `git log`. Do not restate the rules here.
